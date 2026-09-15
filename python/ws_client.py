@@ -20,6 +20,7 @@ The stdin → WS pipe below still exists for future use (RTC, or marimo
 versions that grow a client-side message protocol), and for verifying the
 WS pipe is healthy via :MarimoWsPing.
 """
+
 import asyncio
 import json
 import sys
@@ -94,6 +95,7 @@ async def _pump_ws_to_stdout(ws) -> None:
         return
 
 
+# Builds the URL, opens the connection, runs both pumps
 async def main(
     port: int,
     session_id: str,
@@ -157,14 +159,23 @@ async def main(
             for task in done:
                 exc = task.exception()
                 if exc is not None:
-                    emit({"op": "neo_marimo_error", "message": f"WS connection lost: {exc}"})
+                    emit(
+                        {
+                            "op": "neo_marimo_error",
+                            "message": f"WS connection lost: {exc}",
+                        }
+                    )
                     sys.exit(1)
 
     except ConnectionRefusedError:
-        emit({"op": "neo_marimo_error", "message": f"Connection refused on port {port}"})
+        emit(
+            {"op": "neo_marimo_error", "message": f"Connection refused on port {port}"}
+        )
         sys.exit(1)
     except TimeoutError:
-        emit({"op": "neo_marimo_error", "message": f"Connection timed out (port {port})"})
+        emit(
+            {"op": "neo_marimo_error", "message": f"Connection timed out (port {port})"}
+        )
         sys.exit(1)
     except Exception as e:
         emit({"op": "neo_marimo_error", "message": str(e)})
@@ -182,10 +193,14 @@ if __name__ == "__main__":
         argv = [a for a in argv if a != "--kiosk"]
 
     if len(argv) < 2:
-        print(json.dumps({
-            "op": "neo_marimo_error",
-            "message": "Usage: ws_client.py <port> <session_id> [filepath] [access_token] [--kiosk]",
-        }))
+        print(
+            json.dumps(
+                {
+                    "op": "neo_marimo_error",
+                    "message": "Usage: ws_client.py <port> <session_id> [filepath] [access_token] [--kiosk]",
+                }
+            )
+        )
         sys.exit(1)
 
     port = int(argv[0])
