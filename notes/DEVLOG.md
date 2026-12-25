@@ -9,6 +9,24 @@ tags: [devlog]
 Day-by-day journal of what changed, why, and what's next. Newest entry on top.
 Git is the per-commit log of the code; this is the per-day log of the thinking.
 
+## 2026-12-18 — chore: PR workflow and a scripts/check.sh done-gate
+
+### Steps taken
+
+1. Added `scripts/check.sh`, which wraps `make test` (~25s). Claude Code's global
+   Stop hook (`~/Developer/ai/claude/hooks/check-gate.sh`) runs it after any
+   turn that edited this repo and sends failures back.
+2. `AGENTS.md`: new `## Pull requests` section. Work lands on `master` with one
+   PR per plan batch, CI's `unit + replay (nvim stable)` is the check to
+   require, and the checked-out branch is the plugin nvim runs. The section
+   also opts the repo into the phase-complete report's **PR:** line.
+
+### Next steps
+
+- Start the next plan batch on a branch.
+- Optional: a ruleset on `master` requiring a PR and the
+  `unit + replay (nvim stable)` check (free, since the repo is public).
+
 ## 2026-08-08 — T5 tmux screen snapshots shipped; hit-enter-prompt redraw fix
 
 ### Steps taken

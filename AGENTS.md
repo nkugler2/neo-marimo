@@ -37,6 +37,8 @@ Requires nvim 0.11+ and `curl` on PATH. Single-developer, pre-release.
 - Tests: `make test` (all specs) · `make test FILTER=html` or
   `nvim -l tests/run.lua html` (filter). Marimo-gated specs (bridge round-trips)
   **self-skip** when the interpreter lacks marimo, so the rest run anywhere.
+- `scripts/check.sh` wraps `make test` (~25s) as the done-gate: Claude Code's
+  Stop hook runs it after any turn that edited this repo and sends failures back.
 - Re-capture fixtures: `make fixtures` (needs a marimo-equipped python).
 - `make demo [SCENARIO=widgets]` drops you into a real, attached, kernel-running
   nvim session for manual checks — see `docs/testing.md` for the full test story.
@@ -54,6 +56,20 @@ Requires nvim 0.11+ and `curl` on PATH. Single-developer, pre-release.
 - Match surrounding style (2-space indent, existing naming). Keep changes scoped;
   add a regression test for bug fixes (`editing_spec.lua` for cell-tracking,
   the matching `*_spec.lua` otherwise).
+
+## Pull requests
+
+Work lands on `master` through PRs: one branch per plan batch, named
+`<type>/<slug>` (e.g. `feat/r2-style-gates`). The phase-complete report's
+**PR:** line says what to do next; these are the facts it uses.
+
+- Default branch `master`. CI (`.github/workflows/test.yml`) runs on every PR:
+  the fast job is **`unit + replay (nvim stable)`** (the one to require in a
+  ruleset), plus the `marimo …` matrix. Checks step: `gh pr checks --watch`.
+  Run `scripts/check.sh` locally first, because CI runs the same suite.
+- nvim loads the plugin from this checkout, so **the checked-out branch is the
+  plugin you're running** after an nvim restart. That's handy for trying a PR
+  live, but rule it out before calling something a regression on `master`.
 
 ## AI agent workflow (maintainer's local setup)
 
